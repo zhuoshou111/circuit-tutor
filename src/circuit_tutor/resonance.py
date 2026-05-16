@@ -70,6 +70,57 @@ def series_bandwidth(R: float, L: float) -> float:
     return resistance / (2 * math.pi * inductance)
 
 
+def parallel_quality_factor(R: float, L: float, C: float) -> float:
+    """Return ideal parallel RLC quality factor: ``Q = R/(omega0*L)``."""
+
+    resistance = _positive("R", R)
+    inductance = _positive("L", L)
+    capacitance = _positive("C", C)
+    omega_0 = 1 / math.sqrt(inductance * capacitance)
+    return resistance / (omega_0 * inductance)
+
+
+def parallel_bandwidth(R: float, C: float) -> float:
+    """Return ideal parallel RLC bandwidth in Hz: ``Delta f = 1/(2*pi*R*C)``."""
+
+    resistance = _positive("R", R)
+    capacitance = _positive("C", C)
+    return 1 / (2 * math.pi * resistance * capacitance)
+
+
+def series_half_power_frequencies(R: float, L: float, C: float) -> tuple[float, float]:
+    """Return ideal series RLC half-power frequencies in hertz.
+
+    These are the frequencies where current magnitude is ``1/sqrt(2)`` of
+    the resonant current for a fixed sinusoidal source voltage.
+    """
+
+    resistance = _positive("R", R)
+    inductance = _positive("L", L)
+    capacitance = _positive("C", C)
+    discriminant = math.sqrt(resistance**2 + 4 * inductance / capacitance)
+    lower_omega = (-resistance + discriminant) / (2 * inductance)
+    upper_omega = (resistance + discriminant) / (2 * inductance)
+    return lower_omega / (2 * math.pi), upper_omega / (2 * math.pi)
+
+
+def parallel_half_power_frequencies(R: float, L: float, C: float) -> tuple[float, float]:
+    """Return ideal parallel RLC half-power frequencies in hertz.
+
+    These are the frequencies where equivalent impedance magnitude is
+    ``1/sqrt(2)`` of its resonant value for a fixed sinusoidal source current.
+    """
+
+    resistance = _positive("R", R)
+    inductance = _positive("L", L)
+    capacitance = _positive("C", C)
+    conductance = 1 / resistance
+    discriminant = math.sqrt(conductance**2 + 4 * capacitance / inductance)
+    lower_omega = (-conductance + discriminant) / (2 * capacitance)
+    upper_omega = (conductance + discriminant) / (2 * capacitance)
+    return lower_omega / (2 * math.pi), upper_omega / (2 * math.pi)
+
+
 def explain_series_resonance(R: float, L: float, C: float) -> str:
     """Return a Markdown derivation and interpretation of series RLC resonance."""
 
@@ -157,10 +208,14 @@ resonant_frequency = series_resonance_frequency
 
 __all__ = [
     "explain_series_resonance",
+    "parallel_bandwidth",
+    "parallel_half_power_frequencies",
+    "parallel_quality_factor",
     "parallel_rlc_admittance",
     "parallel_rlc_impedance",
     "resonant_frequency",
     "series_bandwidth",
+    "series_half_power_frequencies",
     "series_quality_factor",
     "series_resonance_frequency",
     "series_rlc_impedance",

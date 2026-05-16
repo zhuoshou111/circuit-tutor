@@ -41,6 +41,18 @@ For development and testing:
 python -m pip install -e ".[dev]"
 ```
 
+For the Simplified Chinese Streamlit interface:
+
+```bash
+python -m pip install -e ".[app]"
+```
+
+For both development and the Streamlit interface:
+
+```bash
+python -m pip install -e ".[dev,app]"
+```
+
 Runtime dependencies are declared in `pyproject.toml`:
 
 - `numpy`
@@ -49,6 +61,10 @@ Runtime dependencies are declared in `pyproject.toml`:
 Development dependencies:
 
 - `pytest`
+
+Optional app dependencies:
+
+- `streamlit`
 
 ## Quick Start
 
@@ -66,6 +82,33 @@ python examples/parallel_rlc_demo.py
 ```
 
 The series RLC demo saves impedance magnitude, impedance phase, and current response plots in `examples/`.
+
+## 中文可视化界面
+
+CircuitTutor includes a first Streamlit-based Chinese learning interface for students who want to explore formulas and plots interactively.
+
+Install the app dependency:
+
+```bash
+python -m pip install -e ".[app]"
+```
+
+Launch the interface:
+
+```bash
+streamlit run src/circuit_tutor/app.py
+```
+
+The interface is written in Simplified Chinese and includes:
+
+- 串联 RLC 电路、并联 RLC 电路、基本元件阻抗；
+- 对应的电路图示意；
+- 复阻抗直角坐标形式、阻抗模值、阻抗相角；
+- 串联 RLC 谐振频率、品质因数 Q、带宽；
+- 阻抗模值、阻抗相角、电流幅值的频率响应曲线；
+- 中文公式推导和常见错误提醒。
+
+See [docs/chinese_user_guide.md](docs/chinese_user_guide.md) for a Chinese user guide.
 
 ## CLI Examples
 
@@ -89,6 +132,23 @@ Calculate series RLC resonance:
 
 ```bash
 circuit-tutor rlc resonance --R 10 --L 0.01 --C 1e-6
+```
+
+Analyze parallel RLC behavior and half-power points:
+
+```bash
+circuit-tutor rlc parallel --R 1000 --L 0.1 --C 10e-6 --f 159.15494309189535
+circuit-tutor rlc half-power series --R 10 --L 0.1 --C 10e-6
+circuit-tutor rlc half-power parallel --R 1000 --L 0.1 --C 10e-6
+```
+
+Use phasor dividers and AC power helpers:
+
+```bash
+circuit-tutor divider voltage --V-real 12 --V-imag 0 --Z-real 2 --Z-imag 0 --Z-real 4 --Z-imag 0
+circuit-tutor divider current --I-real 3 --I-imag 0 --Z-real 6 --Z-imag 0 --Z-real 3 --Z-imag 0
+circuit-tutor power ac --V-real 120 --V-imag 0 --I-real 10 --I-imag -5
+circuit-tutor convert rms-peak --rms 10
 ```
 
 CLI output includes rectangular form, magnitude, phase in degrees, the relevant formula, and a short explanation.
@@ -139,15 +199,50 @@ print(q)
 print(explain_series_resonance(R, L, C))
 ```
 
+Voltage divider and AC power:
+
+```python
+from circuit_tutor.analysis import power_components, voltage_divider
+
+drops = voltage_divider(12 + 0j, 2 + 0j, 4 + 0j)
+power = power_components(120 + 0j, 10 - 5j)
+
+print(drops)
+print(power)
+```
+
+Parallel RLC values:
+
+```python
+from circuit_tutor.resonance import (
+    parallel_bandwidth,
+    parallel_quality_factor,
+    parallel_rlc_impedance,
+    series_resonance_frequency,
+)
+
+R = 1000
+L = 0.1
+C = 10e-6
+f0 = series_resonance_frequency(L, C)
+
+print(parallel_rlc_impedance(R, L, C, f0))
+print(parallel_quality_factor(R, L, C))
+print(parallel_bandwidth(R, C))
+```
+
 ## Plot Examples
 
 Use the plotting helpers to generate response curves:
 
 ```python
 from circuit_tutor.visualization import (
+    plot_parallel_rlc_impedance_response,
+    plot_parallel_rlc_phase_response,
     plot_series_rlc_current_response,
     plot_series_rlc_impedance_response,
     plot_series_rlc_phase_response,
+    plot_series_rlc_voltage_response,
 )
 
 R = 10
@@ -157,6 +252,9 @@ C = 1e-6
 plot_series_rlc_impedance_response(R, L, C, 100, 10_000, save_path="impedance.png")
 plot_series_rlc_phase_response(R, L, C, 100, 10_000, save_path="phase.png")
 plot_series_rlc_current_response(R, L, C, 5, 100, 10_000, save_path="current.png")
+plot_series_rlc_voltage_response(R, L, C, 5, 100, 10_000, save_path="voltage.png")
+plot_parallel_rlc_impedance_response(1000, L, C, 100, 10_000, save_path="parallel_impedance.png")
+plot_parallel_rlc_phase_response(1000, L, C, 100, 10_000, save_path="parallel_phase.png")
 ```
 
 Each plotting function returns a Matplotlib `Figure` object, so callers can further customize or display the plot.
@@ -169,10 +267,14 @@ Currently implemented:
 - series and parallel impedance combinations,
 - rectangular and polar impedance reporting,
 - series RLC impedance and resonance formulas,
-- quality factor and bandwidth calculations for ideal series RLC circuits,
+- quality factor, bandwidth, and half-power calculations for ideal series and parallel RLC circuits,
+- voltage divider, current divider, RMS/peak conversion, and AC power helpers,
+- small phasor utility helpers for summing and comparing phase angles,
 - simple Markdown explanations for component impedance and series resonance,
 - CLI output designed for students rather than only raw numbers,
-- basic plots for series RLC magnitude, phase, and current response.
+- basic plots for series RLC magnitude, phase, and current response,
+- plots for parallel RLC magnitude/phase and series RLC component voltages,
+- a first Simplified Chinese Streamlit interface with circuit diagrams for interactive learning.
 
 ## Roadmap
 
@@ -180,7 +282,6 @@ Planned future work, not completed features:
 
 - richer step-by-step derivation objects for every major calculation,
 - Thevenin and Norton equivalents for simple circuits,
-- voltage divider and current divider helpers,
 - more worked examples based on course-style problems,
 - more edge-case tests and input-validation coverage,
 - optional notebook examples for teaching.

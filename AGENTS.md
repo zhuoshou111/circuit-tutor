@@ -19,6 +19,8 @@ CircuitTutor is an open-source Python educational toolkit for undergraduate circ
 |       |-- resonance.py
 |       |-- phasor.py
 |       |-- visualization.py
+|       |-- schematics.py
+|       |-- app.py
 |       `-- cli.py
 |-- examples/
 |   |-- series_rlc_demo.py
@@ -28,6 +30,7 @@ CircuitTutor is an open-source Python educational toolkit for undergraduate circ
 |   `-- test_resonance.py
 `-- docs/
     |-- formula_derivation.md
+    |-- chinese_user_guide.md
     `-- roadmap.md
 ```
 
@@ -37,6 +40,7 @@ CircuitTutor is an open-source Python educational toolkit for undergraduate circ
 - Runtime and test dependencies are declared in `pyproject.toml`.
 - Keep runtime dependencies minimal: `numpy` and `matplotlib`.
 - Keep test dependencies in the `dev` optional dependency group; currently this is `pytest`.
+- Keep Streamlit in the `app` optional dependency group unless a task explicitly changes packaging strategy.
 - Do not add heavy dependencies unless the task explicitly requires them.
 
 ## Local Installation
@@ -49,6 +53,12 @@ For development and tests:
 
 ```bash
 python -m pip install -e ".[dev]"
+```
+
+For the Chinese Streamlit interface:
+
+```bash
+python -m pip install -e ".[app]"
 ```
 
 ## Running Tests
@@ -64,12 +74,21 @@ python examples/series_rlc_demo.py
 python examples/parallel_rlc_demo.py
 ```
 
+## Running the Chinese Interface
+
+```bash
+streamlit run src/circuit_tutor/app.py
+```
+
 ## Coding Conventions
 
 - Prefer simple, readable, student-friendly code.
 - Use clear function names and docstrings.
 - Keep formulas explicit.
 - Keep CLI code thin; CLI commands should call package functions.
+- Keep Streamlit UI code thin; app screens should call package calculation and plotting functions.
+- Keep circuit diagram helpers simple and reusable; prefer Matplotlib over heavier diagram dependencies.
+- Chinese educational UI text should be clear, concise, and suitable for undergraduate students.
 - Avoid unrelated refactors.
 
 ## Mathematical Correctness
@@ -87,6 +106,7 @@ python examples/parallel_rlc_demo.py
 
 - Keep `README.md` accurate for install, tests, examples, and CLI usage.
 - Keep `docs/formula_derivation.md` consistent with implemented formulas.
+- Keep `docs/chinese_user_guide.md` consistent with the Streamlit interface.
 - Keep `docs/roadmap.md` focused on future work, not completed behavior.
 
 ## Definition of Done
