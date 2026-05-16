@@ -269,13 +269,125 @@ $$
 
 This bandwidth formula is tied to the ideal series RLC model. Real circuits can deviate because of component tolerances, parasitic resistance, and non-ideal sources or loads.
 
-## 8. Common Student Mistakes
+For the ideal parallel RLC model used by CircuitTutor:
+
+$$
+Y = \frac{1}{R} + \frac{1}{j\omega L} + j\omega C
+$$
+
+The bandwidth in hertz is:
+
+$$
+\Delta f = \frac{1}{2\pi R C}
+$$
+
+and the quality factor is:
+
+$$
+Q = \frac{R}{\omega_0 L}
+$$
+
+These formulas assume the resistor, inductor, and capacitor are connected in parallel.
+
+## 8. Voltage And Current Dividers
+
+For a series impedance chain, the same current flows through each element. The source voltage divides in proportion to impedance:
+
+$$
+V_k = V_s \frac{Z_k}{Z_1 + Z_2 + \cdots + Z_n}
+$$
+
+For a parallel network, it is usually clearer to use admittance:
+
+$$
+Y_k = \frac{1}{Z_k}
+$$
+
+The source current divides in proportion to branch admittance:
+
+$$
+I_k = I_s \frac{Y_k}{Y_1 + Y_2 + \cdots + Y_n}
+$$
+
+This is why a smaller branch impedance draws a larger share of current.
+
+## 9. Complex Power And Power Factor
+
+CircuitTutor uses RMS phasors for AC power calculations:
+
+$$
+S = V_{rms} I_{rms}^*
+$$
+
+where $I_{rms}^*$ is the complex conjugate of the current phasor.
+
+Complex power has real and imaginary parts:
+
+$$
+S = P + jQ
+$$
+
+where:
+
+- $P$ is real power in watts,
+- $Q$ is reactive power in var,
+- $|S|$ is apparent power in VA.
+
+The power factor magnitude is:
+
+$$
+\mathrm{pf} = \frac{|P|}{|S|}
+$$
+
+CircuitTutor labels positive reactive power as lagging, negative reactive power as leading, and zero reactive power as unity.
+
+For sinusoidal amplitudes:
+
+$$
+V_{peak} = V_{rms}\sqrt{2}
+$$
+
+and:
+
+$$
+V_{rms} = \frac{V_{peak}}{\sqrt{2}}
+$$
+
+The same conversion applies to sinusoidal current amplitudes.
+
+## 10. Half-Power Frequencies
+
+For a series RLC circuit driven by a fixed sinusoidal voltage, current is largest at resonance. The half-power points occur when the current magnitude is $1/\sqrt{2}$ of its resonant value. CircuitTutor solves:
+
+$$
+\left|\omega L - \frac{1}{\omega C}\right| = R
+$$
+
+and then converts both angular frequencies to hertz.
+
+For a parallel RLC circuit driven by a fixed sinusoidal current, the equivalent impedance magnitude is largest at resonance. CircuitTutor solves:
+
+$$
+\left|\omega C - \frac{1}{\omega L}\right| = \frac{1}{R}
+$$
+
+and then converts both angular frequencies to hertz.
+
+The difference between the upper and lower half-power frequencies matches the model bandwidth:
+
+$$
+\Delta f = f_2 - f_1
+$$
+
+## 11. Common Student Mistakes
 
 - Using $f$ directly in impedance formulas instead of $\omega = 2\pi f$.
 - Forgetting that capacitor impedance is negative imaginary.
 - Treating series and parallel impedances the same way.
 - Adding parallel impedances directly instead of adding admittances.
 - Reporting $\omega_0$ in rad/s as if it were $f_0$ in Hz.
+- Using peak amplitudes in the complex-power formula when RMS phasors are required.
+- Forgetting to conjugate the current phasor in $S = V I^*$.
 - Dropping units when switching between ohms, hertz, and radians per second.
 - Assuming resonance means impedance is always zero. In a series RLC circuit, the ideal impedance at resonance is $R$, not zero.
 - Forgetting that these formulas describe ideal components. Real inductors and capacitors have losses and parasitic effects.
