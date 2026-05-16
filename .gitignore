@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
+examples/*_response.png
+examples/series_rlc_impedance.png
+examples/series_rlc_current.png
+examples/series_rlc_phase_response.png
